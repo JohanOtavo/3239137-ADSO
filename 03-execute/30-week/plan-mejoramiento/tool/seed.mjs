@@ -7,10 +7,7 @@
  * data it left would prove nothing about the rules. Going through the API means
  * every row here passed the same validation a user's request passes.
  *
- * Three rentals come out overdue. They cannot be created overdue, because the
- * due date is computed from the moment of the rental and the server owns the
- * clock, so the script reports what it could and could not stage rather than
- * pretending otherwise.
+ * Three rental lines are left open for the local clock-advance demonstration.
  */
 
 import process from 'node:process';
@@ -177,6 +174,18 @@ async function createRentals(producers, equipment) {
     rentals.push(rental);
   }
 
+  // Leave exactly three lines open. Advancing the local API clock after this
+  // run makes those lines overdue without writing dates outside the API.
+  const keptItems = new Set(rentals.slice(-2).flatMap((rental) => rental.items).slice(0, 3).map((item) => item.id));
+
+  for (const rental of rentals) {
+    for (const item of rental.items) {
+      if (item.returned_at === null && !keptItems.has(item.id)) {
+        await expectOk('POST', `/rentals/${rental.id}/items/${item.id}/return`, undefined, [200]);
+      }
+    }
+  }
+
   return rentals;
 }
 
@@ -221,12 +230,8 @@ async function main() {
   console.log(`  overdue:   ${counts.overdue}`);
   console.log(`  report:    ${counts.reportRows} rows`);
 
-  /*
-   * The overdue count is zero on a fresh instance and that is correct: a line
-   * falls due four days after the rental, and the server owns the clock. The
-   * honest way to see the overdue screen is to move the container's clock or
-   * to wait, not to have the seeder write a date the API would never produce.
-   */
+  // A fresh clock reports zero; after advancing FILMGEAR_NOW, it reports the
+  // three lines deliberately left open above.
   if (counts.overdue === 0) {
     console.log('\nNo overdue lines yet: a line falls due four days after the rental.');
     console.log('To see that screen, run the API with its clock moved forward.');

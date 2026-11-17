@@ -54,12 +54,19 @@ pass: a producer may hold two pieces of equipment at a time, and a rental
 carries at most two lines. So the first round fills every producer to the limit,
 five of those rentals are returned, and the freed producers rent again.
 
-**On overdue lines.** The task asks for three. The seeder cannot produce them,
-and says so instead of pretending: a line falls due four days after the rental
-and the server owns that clock, so the only way to stage an overdue line is to
-run the API with its clock moved forward. A seeder that wrote the date directly
-would be writing a state the API cannot reach, which is the one thing seeding
-through the API is meant to rule out.
+**On overdue lines.** The task asks for three. The API owns the rental time and
+computes due dates four days later. For a local demonstration, `FILMGEAR_NOW`
+lets the API clock be fixed while creating rentals, then advanced after the
+seed. The setting is rejected outside `local` and `testing`; it is blank by
+default. No dates are written directly to the database.
+
+To stage three overdue lines, set `FILMGEAR_NOW` in `infra/.env` to an ISO
+8601 UTC instant at least five days in the past, recreate the stack and run the
+seeder. Then advance `FILMGEAR_NOW` to the current UTC time and recreate only
+the API. Sign in again after the restart and open the overdue screen. The
+database keeps the rentals created through the API, while the API computes them
+as overdue using the advanced clock. Clear `FILMGEAR_NOW` and recreate the API
+to return to the real system clock.
 
 It goes **through the API**, never into the database. A seeder that wrote rows
 directly would be free to write states the API cannot produce, and the data it

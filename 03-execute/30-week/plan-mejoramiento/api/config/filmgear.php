@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Optional fixed clock for local demonstrations; production rejects it.
+    'clock_now' => env('FILMGEAR_NOW'),
+
     // Business numbers live here and nowhere else (BR-2).
     'rental_days' => 4,
     'max_open_equipment_per_producer' => 2,
