@@ -93,8 +93,10 @@ When the data document and the database disagree, the document is broken and the
 
 **Why:** a project with identifiers in two languages forces a mental translation on every read, and comments are
 code: they live beside what they explain and are read with it.
-**Check:** `tool/check-language.mjs` walks the code files, counts identifiers and comments against a list of
-Spanish terms and exits non-zero when it finds any. It runs by hand with `node tool/check-language.mjs` and on
+**Check:** `tool/check-language.mjs` walks every file that ships: the five subfolders, and not only the nine
+source extensions but the compose file, the entrypoint, the server configuration and the environment examples,
+because a Spanish comment hides as well in a Dockerfile as in a class. It reads identifiers and comments against
+a list of Spanish terms - domain nouns and ordinary function words alike - and exits non-zero on any. It runs by hand with `node tool/check-language.mjs` and on
 every push from `.github/workflows/filmgear-guards.yml`, which lives at the **repository root** - GitHub Actions
 does not read workflows in subfolders - and is scoped to this folder with `paths`.
 

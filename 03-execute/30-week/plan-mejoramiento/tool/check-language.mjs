@@ -13,12 +13,21 @@
  */
 
 import { readdir, readFile, stat } from 'node:fs/promises';
-import { join, relative, extname } from 'node:path';
+import { join, relative, extname, basename } from 'node:path';
 import process from 'node:process';
 
-const DEFAULT_ROOTS = ['../api', '../app', '../page', '../tool'];
+const DEFAULT_ROOTS = ['../api', '../app', '../infra', '../page', '../tool'];
 
-const CODE_EXTENSIONS = new Set(['.php', '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.css', '.html']);
+const CODE_EXTENSIONS = new Set([
+  '.php', '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.css', '.html',
+  // Everything else that ships: compose files, the entrypoint, the server
+  // configuration and the schema. A comment in Spanish hides as well in a
+  // Dockerfile as in a class, and until now none of these were read.
+  '.yml', '.yaml', '.sh', '.ini', '.conf', '.sql',
+]);
+
+/** Files that carry no extension and still hold comments. */
+const CODE_FILENAMES = new Set(['Dockerfile', '.env.example']);
 
 const SKIPPED_DIRECTORIES = new Set([
   'node_modules',
@@ -47,6 +56,19 @@ const SPANISH_WORDS = [
   'nombre', 'numero', 'obtener', 'pagina', 'prestamo', 'prestamos',
   'productor', 'productores', 'reporte', 'rol', 'tabla', 'usuario', 'usuarios',
   'validar', 'vencido', 'vencidos',
+
+  // Function words and verbs, which is what ordinary Spanish prose is made of.
+  // Without them the list caught domain nouns only, so a comment reading
+  // "el contenedor debe ejecutar las migraciones" passed untouched.
+  //
+  // Each was checked against the whole delivery for false positives. "sin",
+  // "son" and "no" are deliberately absent: English writes them too, and a
+  // guard that cries wolf is a guard somebody turns off.
+  'que', 'para', 'con', 'del', 'las', 'los', 'una', 'unas', 'unos',
+  'este', 'esta', 'estos', 'estas', 'desde', 'hasta', 'cuando', 'donde',
+  'porque', 'pero', 'entre', 'tambien', 'siempre', 'nunca', 'antes',
+  'debe', 'puede', 'tiene', 'hacer', 'ejecutar', 'contenedor', 'servidor',
+  'cadena', 'campo', 'valor', 'prueba', 'pruebas', 'carpeta', 'migraciones',
 ];
 
 const SPANISH_PATTERN = new RegExp(`\\b(${SPANISH_WORDS.join('|')})\\b`, 'i');
@@ -174,7 +196,7 @@ async function codeFilesIn(directory) {
     // A single file is a valid argument too, so one file can be checked
     // without checking the folder around it.
     if ((await stat(directory)).isFile()) {
-      return CODE_EXTENSIONS.has(extname(directory)) ? [directory] : [];
+      return CODE_EXTENSIONS.has(extname(directory)) || CODE_FILENAMES.has(basename(directory)) ? [directory] : [];
     }
 
     entries = await readdir(directory, { withFileTypes: true });
@@ -198,7 +220,7 @@ async function codeFilesIn(directory) {
       continue;
     }
 
-    if (CODE_EXTENSIONS.has(extname(entry.name))) {
+    if (CODE_EXTENSIONS.has(extname(entry.name)) || CODE_FILENAMES.has(entry.name)) {
       files.push(path);
     }
   }
