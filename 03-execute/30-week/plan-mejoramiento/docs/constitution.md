@@ -95,7 +95,7 @@ When the data document and the database disagree, the document is broken and the
 code: they live beside what they explain and are read with it.
 **Check:** `tool/check-language.mjs` walks the code files, counts identifiers and comments against a list of
 Spanish terms and exits non-zero when it finds any. It runs by hand with `node tool/check-language.mjs` and on
-every push from `.github/workflows/language-guard.yml`, which lives at the **repository root** - GitHub Actions
+every push from `.github/workflows/filmgear-guards.yml`, which lives at the **repository root** - GitHub Actions
 does not read workflows in subfolders - and is scoped to this folder with `paths`.
 
 ## Article XII - Nothing is assumed done without evidence

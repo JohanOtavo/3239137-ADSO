@@ -60,8 +60,14 @@ The specification documents, and which ones exist:
 | `docs/plan.md` | Written |
 | `docs/architecture.md` | Written |
 | `docs/tasks.md` | Written |
-| `docs/adr/` (four) | Written |
+| `docs/adr/` (five, with an index) | Written |
 | `docs/verification.md` | Written, and executed on 2026-11-15 |
+| `docs/testing.md` | Written |
+| `docs/schedule.md` | Written |
+| `docs/sources.md` | Written |
+| `docs/defense.md` | Written |
+| `docs/team-project-review.md` | Written |
+| `docs/README.md` | Written: the index of the folder |
 
 Nothing in this folder declares finished what is not: that is article XII, and it is why this table exists.
 
