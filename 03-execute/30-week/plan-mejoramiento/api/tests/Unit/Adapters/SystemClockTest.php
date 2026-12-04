@@ -14,7 +14,10 @@ final class SystemClockTest extends TestCase
     {
         $clock = new SystemClock('2026-11-10T12:00:00Z');
 
-        self::assertSame(
+        // assertEquals and not assertSame: on objects assertSame compares
+        // identity, and these are two instances of the same instant, so the
+        // stricter assertion would fail on a clock that works.
+        self::assertEquals(
             new DateTimeImmutable('2026-11-10T12:00:00Z'),
             $clock->now(),
         );
