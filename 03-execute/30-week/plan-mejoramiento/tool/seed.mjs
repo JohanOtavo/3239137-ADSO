@@ -178,9 +178,19 @@ async function createRentals(producers, equipment) {
   // run makes those lines overdue without writing dates outside the API.
   const keptItems = new Set(rentals.slice(-2).flatMap((rental) => rental.items).slice(0, 3).map((item) => item.id));
 
-  for (const rental of rentals) {
+  /*
+   * Only the rentals the first round did not return.
+   *
+   * The items carried here come from the create response, where returned_at is
+   * null in every one of them and stays null however many times a line is
+   * returned afterwards. Reading it to decide what is still out sent the first
+   * five rentals back a second time, and the API answered 409
+   * ITEM_ALREADY_RETURNED on the eleventh call, which left the instance half
+   * filled. The index says what the field cannot.
+   */
+  for (const rental of rentals.slice(5)) {
     for (const item of rental.items) {
-      if (item.returned_at === null && !keptItems.has(item.id)) {
+      if (! keptItems.has(item.id)) {
         await expectOk('POST', `/rentals/${rental.id}/items/${item.id}/return`, undefined, [200]);
       }
     }
