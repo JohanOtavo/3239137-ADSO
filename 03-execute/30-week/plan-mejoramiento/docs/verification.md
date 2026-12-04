@@ -113,6 +113,14 @@ what it could not stage instead of writing a date the API would never produce.
 The integration suite reaches that state honestly by ageing a line, which is
 the row the API would have written days ago.
 
+To satisfy the demonstration part of T-21 without bypassing the API, a local
+clock override is now available. Set `FILMGEAR_NOW` in `infra/.env` to a UTC
+instant five days in the past, recreate the stack, and run the seeder. Advance
+`FILMGEAR_NOW` to the current UTC instant, recreate the API, sign in again and
+the three still-open rental lines will appear overdue. The override is rejected in
+production and is empty by default. This procedure is documented; it has not
+been executed as part of the 2026-11-15 run recorded above.
+
 ## 5. The roles hold on the running system (AC-01.3, AC-10.5)
 
 Both tokens were taken from `POST /auth/login` and used against the live API:

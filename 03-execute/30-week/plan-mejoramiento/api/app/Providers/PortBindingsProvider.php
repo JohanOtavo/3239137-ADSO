@@ -50,9 +50,17 @@ final class PortBindingsProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $fixedNow = config('filmgear.clock_now');
+
+        if ($fixedNow !== null && ! $this->app->environment(['local', 'testing'])) {
+            throw new RuntimeException('FILMGEAR_NOW is only allowed in local or testing environments.');
+        }
+
         $this->app->scoped(ConnectionInterface::class, static fn (): ConnectionInterface => DB::connection());
 
-        $this->app->singleton(Clock::class, SystemClock::class);
+        $this->app->singleton(Clock::class, static fn (): Clock => new SystemClock(
+            $fixedNow === null ? null : (string) $fixedNow,
+        ));
         $this->app->singleton(IdGenerator::class, RandomUuidGenerator::class);
         $this->app->singleton(PasswordHasher::class, NativePasswordHasher::class);
 

@@ -43,6 +43,7 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       CORS_ORIGIN: ${CORS_ORIGIN}
+      FILMGEAR_NOW: ${FILMGEAR_NOW:-}
       LOG_CHANNEL: stderr
     ports:
       - "8000:8000"
