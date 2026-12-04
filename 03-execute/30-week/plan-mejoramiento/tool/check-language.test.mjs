@@ -60,3 +60,30 @@ test('a Spanish JSX component name and comment still fail', () => {
   assert.match(result.stderr, /spanish\.jsx:1/);
   assert.match(result.stderr, /spanish\.jsx:3/);
 });
+
+/*
+ * The guard used to read nine extensions under four folders, which left the
+ * compose file, the entrypoint, the server configuration and the environment
+ * examples unread. A comment in Spanish hides as well in a Dockerfile as in a
+ * class.
+ */
+test('a Spanish comment in a compose file is caught', () => {
+  const result = runOn('spanish.yml');
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /spanish\.yml:1/);
+});
+
+test('an English comment in a compose file passes', () => {
+  const result = runOn('clean.yml');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /passed/);
+});
+
+test('a Spanish comment in a shell script is caught', () => {
+  const result = runOn('spanish.sh');
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /spanish\.sh:2/);
+});
