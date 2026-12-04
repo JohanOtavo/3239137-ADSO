@@ -32,6 +32,11 @@ return Application::configure(basePath: dirname(__DIR__))
          * defect and says nothing, because the message may carry a connection
          * string or a server path.
          */
+        // Expected client-side rejections can contain request arguments in
+        // their stack traces (notably login passwords). Keep them out of logs;
+        // unexpected exceptions still reach the normal reporter below.
+        $exceptions->dontReport([BusinessRuleViolation::class]);
+
         $exceptions->render(fn (BusinessRuleViolation $violation) => ErrorResponder::fromViolation($violation));
 
         $exceptions->render(fn (NotFoundHttpException $missing) => ErrorResponder::notFound('Ese recurso no existe.'));

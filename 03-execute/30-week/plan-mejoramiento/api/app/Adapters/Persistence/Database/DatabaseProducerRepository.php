@@ -24,6 +24,18 @@ final readonly class DatabaseProducerRepository implements ProducerRepository
         return $row === null ? null : $this->hydrate($row);
     }
 
+    public function findForRental(string $id): ?Producer
+    {
+        // Serialize rentals for a producer so simultaneous requests cannot
+        // both pass the open-equipment limit from the same stale count.
+        $row = $this->connection->table(Tables::PRODUCER)
+            ->where('id', $id)
+            ->lockForUpdate()
+            ->first();
+
+        return $row === null ? null : $this->hydrate($row);
+    }
+
     public function existsByDocument(DocumentNumber $documentNumber): bool
     {
         return $this->connection->table(Tables::PRODUCER)

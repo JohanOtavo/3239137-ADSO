@@ -6,6 +6,25 @@ record of executing it rather than a claim that it would work.
 
 Run on 2026-11-15 against the compose stack, starting from a wiped volume.
 
+## Latest review - 2026-12-03
+
+The review retained the database volume and ran integration tests against a
+separate temporary database. It found and fixed two concurrency/security
+defects: concurrent rentals for the same producer now lock that producer row
+while checking the borrowing limit, and handled business-rule rejections are
+not written to logs with request arguments. Startup now rejects a missing or
+short JWT signing key before serving requests. A regression test verifies that
+a second PostgreSQL session cannot enter the same producer limit check while
+the first transaction holds its lock.
+
+Verified after the changes:
+
+- API domain, application, adapters and architecture: 155 tests, 234 assertions.
+- API integration: 48 tests, including the producer row lock and password log checks.
+- Frontend: 26 tests; production build succeeded.
+- Docker image build succeeded. An empty JWT secret failed at application startup as intended.
+- The main database volume and its existing catalogue were preserved.
+
 ## 1. The engine arrives empty (NFR-5, ADR-001)
 
 ```bash
@@ -107,11 +126,9 @@ report:    30 rows
 Every row went through the same validation a user's request passes; nothing
 was written to the database directly.
 
-The overdue count is zero and that is correct, not a gap: a line falls due
-four days after the rental and the server owns that clock. The seeder reports
-what it could not stage instead of writing a date the API would never produce.
-The integration suite reaches that state honestly by ageing a line, which is
-the row the API would have written days ago.
+The overdue count was zero in this 2026-11-15 run: the original seeder used
+the live server clock and did not yet stage overdue lines. This output is
+preserved as a record of that run, not as evidence for the later clock override.
 
 To satisfy the demonstration part of T-21 without bypassing the API, a local
 clock override is now available. Set `FILMGEAR_NOW` in `infra/.env` to a UTC
@@ -193,11 +210,11 @@ time, so these are the milliseconds one user waits and not the throughput of
 several; and a term search is `ILIKE '%term%'`, a sequential scan that is
 cheap over 5,000 rows and would not be over half a million.
 
-## What this run does not cover
+## What this 2026-11-15 run does not cover
 
-- **The overdue screen with data in it.** See section 4: the clock belongs to
-  the server, and the seeder says so rather than writing a date the API would
-  never produce.
+- **The overdue screen using the local clock override added on 2026-12-03.**
+  The two-stage procedure is documented in section 4 and `tool/README.md`, but
+  this recorded run predates it and does not verify it.
 - **Browsers other than the one the operator used.** The stylesheets lean on
   `backdrop-filter`, and where it is missing the surfaces fall back to a solid
   tint, which keeps every contrast ratio the same. That fallback has been

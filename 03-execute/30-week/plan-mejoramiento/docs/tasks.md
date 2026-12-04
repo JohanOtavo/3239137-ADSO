@@ -71,38 +71,27 @@ evidence.
 The real state of each task lives in the commit history and in the output of `composer test`, not in a table in
 this document that somebody has to keep up to date by hand.
 
-## What is left, and what each piece has to show
+## Follow-up findings and current status
 
-The twenty-three tasks above were written before anything was built. These are
-what running the finished system turned up: three defects, five promises whose
-evidence does not exist yet, and one promise that cannot be kept as written.
+The implementation review added T-24 through T-32 after the original twenty-three
+tasks. Most defects have code and automated evidence now. The remaining
+limitation is runtime verification of the local overdue demo after the clock
+override was added on 2026-12-03.
 
-They are ordered by what costs the most if it is left undone.
-
-| # | Task | Why it matters | Evidence it has to leave |
+| # | Finding | Current evidence | Status |
 |---|---|---|---|
-| T-24 | Close `/reports/most-requested` to the advisor | AC-10.5 and the contract both say `admin`; the route says `admin,advisor` and the menu offers it. It is the one authorisation hole in the system | An advisor's token answers 403, asserted by a test, and the entry leaves the advisor's menu |
-| T-25 | Make the contract match the API | The document says `rows` where the API sends `items`, `days_late` where it sends `days_overdue`, and promises a `from`/`to` echo that is not there | The three names agree, and a test reads the documented shape |
-| T-26 | Cover the fourteen error codes | T-16 promises a contract test over every route and every code. Eight are asserted; `USERNAME_TAKEN`, `DOCUMENT_TAKEN`, `EQUIPMENT_HAS_OPEN_RENTALS`, `PRODUCER_HAS_OVERDUE`, `INVALID_DATE_RANGE` and `VALIDATION_ERROR` are not | One test per missing code, each asserting the status and the code |
-| T-27 | Test the photo use case | T-15 promises a 2 MB PNG accepted, 3 MB refused and `photo_key` null without one. Nothing tests any of it | Three assertions against the use case, with the type decided by content and not by extension |
-| T-28 | Prove NFR-3 instead of asserting it | "The password never travels and never appears in a log" is the kind of claim that is true until somebody adds a `Log::info($request->all())` | A test that signs in and fails if the password appears in the response or in the log channel |
-| T-29 | Write `RentalItemTest` | It is on the promised file list and does not exist. The line is where the freezing and the single return live | The line freezes its three values and refuses a second return |
-| T-30 | Reconcile the integration file names | The list promises `ApiContractTest`, `ConcurrencyTest`, `EquipmentRepositoryTest`, `RentalRepositoryTest` and `CatalogSearchPerformanceTest`. What exists covers all of it under four other names, and the performance one lives in `tool` | Either the files carry the promised names or this document says what replaced them and why |
-| T-31 | Decide what to do about the three overdue lines | T-21 promises them and the seeder cannot produce them: the due date is computed from the rental and the server owns the clock. Leaving it unexplained reads as a task quietly dropped | Either a documented way to run the stack with its clock moved, or this document's evidence for T-21 corrected to what the API can actually reach |
-| T-32 | Walk the seven screens signed in, as both roles | The one piece of T-22 that no script should claim. The operator has the credentials; nobody else does | A note of what was walked, with both roles, and anything that did not behave |
+| T-24 | Most-requested report is admin-only | Route middleware, admin-only menu, and `ErrorContractTest` asserts advisor receives 403 | Implemented; PHP suite must be run |
+| T-25 | Contract shape matches API | Contract and presenter use `items` and `days_overdue` | Implemented |
+| T-26 | Error-code coverage | `ErrorContractTest` exercises the fourteen codes | Implemented; PHP suite must be run |
+| T-27 | Photo validation | `SetEquipmentPhotoServiceTest` checks size, content type and null photo key | Implemented; PHP suite must be run |
+| T-28 | Password does not leak | `PasswordNeverLeaksTest` checks response and log output | Implemented; PHP suite must be run |
+| T-29 | Rental line behavior | `RentalItemTest` checks frozen values and duplicate return | Implemented; PHP suite must be run |
+| T-30 | Test-file names reconciled | The substitutions are listed above; the performance check runs from `tool` | Documented |
+| T-31 | Three overdue lines for the demo | `FILMGEAR_NOW` is local/testing-only; seeder leaves exactly three lines open and the API computes overdue state | Implemented; end-to-end run still required |
+| T-32 | Seven-screen signed-in walk | Operator report in [`verification.md`](verification.md) section 7, dated 2026-11-15 | Reported by operator; not independently repeated |
 
-
-T-24 to T-30 are done and their evidence runs in CI. T-31 was answered along
-the way: the contract test ages a line through the database, which is the row
-the API would have written days ago, so an overdue line is reachable in a test
-without waiting four days.
-
-T-32 was walked on 2026-11-15 by the operator, signed in as both roles, with
-nothing reported as misbehaving. It is recorded in
-[`verification.md`](verification.md) section 7 and marked there as a person's
-report rather than a command's output, because that is what it is.
-
-Every task on both lists now has evidence. What the project does not have is
-a claim that it has more than that: the overdue screen still cannot be shown
-with data in it without moving a clock the server owns, and `verification.md`
-says so where somebody looking for it will find it.
+The repository has 31 PHP test files. The API and integration suites must be
+run in the configured PHP 8.3 and PostgreSQL environment; a Compose run must
+also execute T-21's two-stage clock procedure before that requirement can be
+called verified. `verification.md` distinguishes those new checks from the
+earlier run instead of treating the old output as evidence for new code.

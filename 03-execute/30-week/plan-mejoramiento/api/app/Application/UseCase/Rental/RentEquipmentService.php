@@ -59,7 +59,9 @@ final readonly class RentEquipmentService
     /** @param list<string> $equipmentIds */
     private function record(string $producerId, array $equipmentIds, string $actorUserId): Rental
     {
-        if ($this->producers->find($producerId) === null) {
+        // The producer row lock is held through the transaction, serializing
+        // limit checks for this producer across concurrent rental requests.
+        if ($this->producers->findForRental($producerId) === null) {
             throw new ResourceNotFound('Ese productor no existe.');
         }
 

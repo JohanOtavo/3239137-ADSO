@@ -14,6 +14,9 @@ interface ProducerRepository
 {
     public function find(string $id): ?Producer;
 
+    /** Lock the producer row while checking the borrowing limit (AC-06.4). */
+    public function findForRental(string $id): ?Producer;
+
     public function existsByDocument(DocumentNumber $documentNumber): bool;
 
     public function add(Producer $producer): void;

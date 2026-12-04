@@ -162,7 +162,7 @@ is a second place for the `Authorization` header to be forgotten.
 node --test
 ```
 
-38 tests over the parts where a mistake is silent: the language guard in both
+40 tests over the parts where a mistake is silent: the language guard in both
 directions, the contrast maths against the ratios WCAG publishes, the
 percentile, the generated model codes, and the client's token, statuses and
 query string.

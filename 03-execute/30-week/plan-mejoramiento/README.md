@@ -47,7 +47,27 @@ has to do.
 
 ## State
 
-Under construction. Progress lives in this folder's commit history, one commit per finished piece.
+The core implementation is in place. The verification log records both the
+original acceptance run and the latest review, including the checks that were
+actually executed.
+
+## Run the system
+
+On Windows, open PowerShell in `infra` and prepare the local environment:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+docker compose up --build
+```
+
+Set `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_PASSWORD` and `ADVISOR_PASSWORD` in
+`infra/.env` before starting. Open the frontend at
+[`http://localhost:5173`](http://localhost:5173); the API health check is at
+[`http://localhost:8000/api/v1/health`](http://localhost:8000/api/v1/health).
+On the first run with a fresh database volume, Laravel migrations create the
+schema. Later starts preserve data in that volume. More run, seed and test commands are in [`infra/README.md`](infra/README.md),
+[`tool/README.md`](tool/README.md) and [`docs/verification.md`](docs/verification.md).
 
 The specification documents, and which ones exist:
 

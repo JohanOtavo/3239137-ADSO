@@ -2,7 +2,7 @@
 
 The operator frontend: React with Vite, no component library (D-13).
 
-## The seven screens
+## Screens
 
 | Screen | User story | Role |
 |---|---|---|
@@ -12,7 +12,7 @@ The operator frontend: React with Vite, no component library (D-13).
 | Record a rental | US-06 | admin, advisor |
 | Rentals and returns | US-07, US-08 | admin, advisor |
 | Overdue | US-08 | admin, advisor |
-| Most requested | US-10 | admin, advisor |
+| Most requested | US-10 | admin |
 | Advisors | US-02 | admin |
 
 ## Running it

@@ -56,6 +56,20 @@ final class PortBindingsProvider extends ServiceProvider
             throw new RuntimeException('FILMGEAR_NOW is only allowed in local or testing environments.');
         }
 
+        // Fail during application boot instead of making the first login the
+        // request that discovers a missing or guessable signing key.
+        $artisanCommand = $_SERVER['argv'][1] ?? null;
+        $isComposerPackageDiscovery = $this->app->runningInConsole()
+            && $artisanCommand === 'package:discover';
+
+        if (! $this->app->environment('testing') && ! $isComposerPackageDiscovery) {
+            $secret = (string) config('filmgear.jwt_secret');
+
+            if (strlen($secret) < 32) {
+                throw new RuntimeException('JWT_SECRET must contain at least 32 characters; the application refuses to start.');
+            }
+        }
+
         $this->app->scoped(ConnectionInterface::class, static fn (): ConnectionInterface => DB::connection());
 
         $this->app->singleton(Clock::class, static fn (): Clock => new SystemClock(

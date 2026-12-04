@@ -46,6 +46,11 @@ final class InMemoryProducers implements ProducerRepository
         return $this->producers[$id] ?? null;
     }
 
+    public function findForRental(string $id): ?Producer
+    {
+        return $this->find($id);
+    }
+
     public function existsByDocument(DocumentNumber $documentNumber): bool
     {
         foreach ($this->producers as $producer) {
